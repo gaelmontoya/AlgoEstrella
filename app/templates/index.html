@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>A*</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:20px;
+            box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            border:1px solid #ccc;
+            padding:10px;
+            text-align:center;
+        }
+
+        th{
+            background:#2563eb;
+            color:white;
+        }
+
+        input,select{
+            padding:8px;
+            margin:5px;
+        }
+
+        button{
+            padding:10px;
+            border:none;
+            background:#2563eb;
+            color:white;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Proyecto A* de Llantas</h1>
+
+<div class="card">
+
+    <h2>Tabla de Costos</h2>
+
+    <table>
+
+        <tr>
+
+            <th>Empresa</th>
+
+            {% for tipo in tipos %}
+                <th>{{ tipo }}</th>
+            {% endfor %}
+
+        </tr>
+
+        {% for empresa,valores in costos.items %}
+
+        <tr>
+
+            <td>{{ empresa }}</td>
+
+            {% for tipo,precio in valores.items %}
+                <td>${{ precio }}</td>
+            {% endfor %}
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+<div class="card">
+
+    <h2>Agregar Empresa</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="accion"
+            value="agregar_empresa"
+        >
+
+        <input
+            type="text"
+            name="empresa"
+            placeholder="Nombre empresa"
+            required
+        >
+
+        {% for tipo in tipos %}
+
+            <input
+                type="number"
+                name="costo_{{ tipo }}"
+                placeholder="Costo {{ tipo }}"
+                required
+            >
+
+        {% endfor %}
+
+        <button type="submit">
+            Agregar
+        </button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h2>Eliminar Empresa</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="accion"
+            value="eliminar_empresa"
+        >
+
+        <select name="empresa_eliminar">
+
+            {% for empresa in costos %}
+                <option value="{{ empresa }}">
+                    {{ empresa }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">
+            Eliminar
+        </button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h2>Agregar Tipo de Llanta</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="accion"
+            value="agregar_tipo"
+        >
+
+        <input
+            type="text"
+            name="tipo"
+            placeholder="Nuevo tipo"
+            required
+        >
+
+        {% for empresa in costos %}
+
+            <input
+                type="number"
+                name="precio_{{ empresa }}"
+                placeholder="{{ empresa }}"
+                required
+            >
+
+        {% endfor %}
+
+        <button type="submit">
+            Agregar Tipo
+        </button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h2>Eliminar Tipo</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="accion"
+            value="eliminar_tipo"
+        >
+
+        <select name="tipo_eliminar">
+
+            {% for tipo in tipos %}
+                <option value="{{ tipo }}">
+                    {{ tipo }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">
+            Eliminar Tipo
+        </button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h2>Ejecutar A*</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="accion"
+            value="resolver"
+        >
+
+        <button type="submit">
+            Resolver
+        </button>
+
+    </form>
+
+</div>
+
+{% if resultado %}
+
+<div class="card">
+
+    <h2>Mejor Solución</h2>
+
+    <table>
+
+        <tr>
+            <th>Tipo</th>
+            <th>Empresa</th>
+            <th>Costo</th>
+        </tr>
+
+        {% for item in resultado %}
+
+        <tr>
+
+            <td>{{ item.tipo }}</td>
+            <td>{{ item.empresa }}</td>
+            <td>${{ item.costo }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <h2>
+        Costo Total:
+        ${{ total }}
+    </h2>
+
+</div>
+
+{% endif %}
+
+</body>
+</html>
